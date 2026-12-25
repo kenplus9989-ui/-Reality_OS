@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f4" />
+  <title>Content Studio｜內容製作中樞</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Content Studio 首頁">
+        <span class="brand-mark">C</span>
+        <span><strong>Content Studio</strong><small>CREATOR WORKSPACE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>總覽</button>
+        <button class="nav-item" data-view="pipeline"><span class="nav-icon">▤</span>內容管線 <span class="nav-count" id="pipelineCount">0</span></button>
+        <button class="nav-item" data-view="calendar"><span class="nav-icon">▦</span>製作日曆</button>
+        <button class="nav-item" data-view="today"><span class="nav-icon">☑</span>每日任務 <span class="nav-count" id="todayCount">0</span></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▣</span>內容資料庫</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card"><span class="storage-dot"></span><div><strong>本機工作區</strong><small>資料自動儲存在此瀏覽器</small></div></div>
+        <button class="text-button" id="exportBtn">匯出備份</button>
+        <button class="text-button" id="importBtn">匯入備份</button>
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>工作空間</span><span class="crumb-sep">/</span><strong id="pageCrumb">總覽</strong></div>
+        <div class="top-actions"><span class="today-date" id="topDate"></span><button class="primary-button" id="addContentBtn"><span>＋</span> 新增內容</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="page-heading"><div><div class="eyebrow">YOUR CREATOR WORKSPACE</div><h1>把靈感，一步步變成作品。</h1><p>掌握內容進度、安排製作節奏，今天只需要推進下一步。</p></div></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="dashboard-grid">
+          <section class="panel today-panel"><div class="panel-heading"><div><h2>今天要推進</h2><p id="todaySubtitle">今天的製作任務</p></div><button class="link-button" data-go="today">查看全部 →</button></div><div id="dashboardTasks" class="task-list"></div></section>
+          <section class="panel upcoming-panel"><div class="panel-heading"><div><h2>近期發布</h2><p>接下來的內容節奏</p></div><button class="link-button" data-go="calendar">查看日曆 →</button></div><div id="upcomingList" class="upcoming-list"></div></section>
+        </div>
+        <section class="panel pipeline-preview"><div class="panel-heading"><div><h2>內容製作管線</h2><p>每篇內容目前走到哪一步</p></div><button class="link-button" data-go="pipeline">開啟管線 →</button></div><div id="dashboardPipeline" class="mini-pipeline"></div></section>
+      </section>
+
+      <section class="view" id="view-pipeline">
+        <div class="page-heading row-heading"><div><div class="eyebrow">CONTENT FLOW</div><h1>內容管線</h1><p>拖曳內容卡片調整目前階段，點擊卡片管理完整製作流程。</p></div><button class="primary-button" id="pipelineAddBtn">＋ 新增內容</button></div>
+        <div class="pipeline-toolbar"><span id="pipelineSummary"></span><div class="legend" id="stageLegend"></div></div>
+        <div class="kanban-scroll"><div class="kanban-board" id="kanbanBoard"></div></div>
+      </section>
+
+      <section class="view" id="view-calendar">
+        <div class="page-heading row-heading"><div><div class="eyebrow">TIME & PRODUCTION</div><h1>製作日曆</h1><p>每個階段獨立排程，拖曳任務即可調整日期。</p></div><div class="calendar-actions"><button class="secondary-button" id="todayCalendarBtn">今天</button><button class="icon-button" id="prevPeriod" aria-label="上一個期間">‹</button><button class="icon-button" id="nextPeriod" aria-label="下一個期間">›</button><strong id="periodLabel"></strong><div class="segmented"><button class="selected" data-mode="week">週</button><button data-mode="month">月</button></div></div></div>
+        <div class="calendar-layout"><div class="calendar-main"><div class="calendar-grid" id="calendarGrid"></div></div><aside class="unscheduled-panel"><div class="panel-heading"><div><h2>待排程</h2><p>拖曳到想安排的日期</p></div><span class="count-pill" id="unscheduledCount">0</span></div><div id="unscheduledList" class="unscheduled-list"></div></aside></div>
+        <div class="calendar-legend" id="calendarLegend"></div>
+      </section>
+
+      <section class="view" id="view-today">
+        <div class="page-heading"><div><div class="eyebrow">DAILY EXECUTION</div><h1>每日任務</h1><p>不必重新整理計畫，今天該做什麼已經整理好了。</p></div></div>
+        <div class="today-date-line"><strong id="todayLongDate"></strong><span id="todayTaskSummary"></span></div>
+        <div class="task-section"><h2>今日安排 <span id="todayScheduledCount"></span></h2><div id="todayFullList" class="task-list large"></div></div>
+        <div class="task-section overdue-section"><h2>逾期未完成 <span id="overdueCount"></span></h2><div id="overdueList" class="task-list large"></div></div>
+      </section>
+
+      <section class="view" id="view-library">
+        <div class="page-heading row-heading"><div><div class="eyebrow">ALL CONTENT</div><h1>內容資料庫</h1><p>所有靈感、草稿、製作中與已發布的內容，都在這裡。</p></div><button class="primary-button" id="libraryAddBtn">＋ 新增內容</button></div>
+        <div class="library-toolbar"><input id="librarySearch" class="search-input" placeholder="搜尋標題或靈感…" /><select id="libraryStageFilter"><option value="">所有階段</option></select><select id="libraryPlatformFilter"><option value="">所有平台</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>內容</th><th>平台／形式</th><th>目前階段</th><th>下一個任務</th><th>預計發布</th><th></th></tr></thead><tbody id="libraryRows"></tbody></table></div>
+        <div id="emptyLibrary" class="empty-state hidden"><div class="empty-icon">✳</div><h3>先收下一個靈感</h3><p>建立第一篇內容，讓它從想法開始往前走。</p><button class="primary-button" id="emptyAddBtn">＋ 新增內容</button></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="contentModal"><div class="modal content-modal"><div class="modal-header"><div><div class="eyebrow">CONTENT BRIEF</div><h2 id="contentModalTitle">新增內容</h2></div><button class="icon-button close-modal" aria-label="關閉">×</button></div><form id="contentForm"><input type="hidden" id="contentId"><label>內容標題 <input id="contentTitle" required maxlength="120" placeholder="例如：AI 如何幫助一人公司？"></label><label>原始靈感／核心想法 <textarea id="contentIdea" rows="3" placeholder="先記下腦中最初的想法，不必完整。"></textarea></label><div class="form-row"><label>內容分類 <input id="contentCategory" placeholder="例如：AI 應用"></label><label>目標平台 <select id="contentPlatform"><option>Instagram</option><option>Threads</option><option>YouTube</option><option>Facebook</option><option>Patreon</option><option>小紅書</option><option>TikTok</option><option>X</option><option>多平台</option></select></label></div><div class="form-row"><label>內容形式 <select id="contentFormat"><option>短影音</option><option>長影音</option><option>圖文</option><option>文章</option><option>Podcast</option><option>多格式</option></select></label><label>優先級 <select id="contentPriority"><option value="normal">一般</option><option value="high">高</option><option value="low">低</option></select></label></div><label>預計發布日期 <input id="contentPublishDate" type="date"></label><div class="modal-footer"><button type="button" class="danger-text hidden" id="deleteContentBtn">刪除內容</button><span class="spacer"></span><button type="button" class="secondary-button close-modal">取消</button><button type="submit" class="primary-button">儲存內容</button></div></form></div></div>
+
+  <div class="modal-backdrop hidden" id="detailModal"><div class="modal detail-modal"><div class="modal-header"><div><div class="eyebrow">PRODUCTION TIMELINE</div><h2 id="detailTitle"></h2><p id="detailMeta"></p></div><button class="icon-button close-modal" aria-label="關閉">×</button></div><div id="detailTimeline" class="detail-timeline"></div><div class="detail-actions"><button class="secondary-button" id="editContentBtn">編輯內容資料</button><button class="primary-button" id="addStageTaskBtn">＋ 新增階段任務</button></div></div></div>
+
+  <div class="modal-backdrop hidden" id="taskModal"><div class="modal task-modal"><div class="modal-header"><div><div class="eyebrow">PRODUCTION TASK</div><h2 id="taskModalTitle">編輯階段任務</h2></div><button class="icon-button close-modal" aria-label="關閉">×</button></div><form id="taskForm"><input type="hidden" id="taskId"><label>所屬內容 <select id="taskContentSelect" required></select></label><div class="form-row"><label>製作階段 <select id="taskStage"></select></label><label>狀態 <select id="taskStatus"><option value="todo">未開始</option><option value="doing">進行中</option><option value="done">已完成</option><option value="paused">暫停</option><option value="skipped">不適用</option></select></label></div><div class="form-row"><label>預計日期 <input id="taskDate" type="date"></label><label>預計時間 <input id="taskTime" type="time"></label></div><label>工作內容／備註 <textarea id="taskNotes" rows="3" placeholder="這個階段要完成什麼？"></textarea></label><div class="modal-footer"><button type="button" class="danger-text hidden" id="deleteTaskBtn">刪除任務</button><span class="spacer"></span><button type="button" class="secondary-button close-modal">取消</button><button type="submit" class="primary-button">儲存任務</button></div></form></div></div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
